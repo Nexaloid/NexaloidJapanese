@@ -41,6 +41,19 @@
       "role": "reference",
       "verdict": "eval",
       "note": "Measured the external baseline and inspired compound mining; no model is redistributed and no vocabulary was added from it."
+    },
+    {
+      "id": "wikipedia-ja",
+      "title": "Japanese Wikipedia dump (pages-articles)",
+      "url": "https://dumps.wikimedia.org/jawiki/latest/jawiki-latest-pages-articles.xml.bz2",
+      "license": "CC-BY-SA-4.0",
+      "role": "terms",
+      "verdict": "ship",
+      "status": "downloaded",
+      "path": "data/languages/ja/raw/wikipedia/jawiki-pages-articles.xml.bz2",
+      "bytes": 4810201621,
+      "terms_kept": 2550548,
+      "sha256": "db4bdcf6f84d3c5664a51c941640b7fbb61c6fb99d92aa1f392107d485edadea"
     }
   ],
   "gold_sha256": "5bd418dde62d5896641354ed966fb21b61ffab04cc483d3f483cc81d2c079ad8",

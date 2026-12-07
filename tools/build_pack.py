@@ -112,13 +112,32 @@ def score_word(word: str, args, freq: float | None, length_scale: float, base: f
     return max(-10, min(int(args.cap), round(value)))
 
 
-def build_lexicon(counts: Counter, jmdict: set[str], args) -> dict[str, int]:
+def build_lexicon(counts: Counter, jmdict: set[str], args, terms: list[tuple[str, int]] | None = None) -> dict[str, int]:
     scores = {word: score_word(word, args, freq, 1.0) for word, freq in counts.items()}
     for word in jmdict:
         if word in scores or len(word) > args.jmdict_max_len:
             continue
         scores[word] = score_word(word, args, None, args.jmdict_length_scale, args.jmdict_base)
+    for word, count in terms or ():
+        if count < args.term_min_freq or not WORD.match(word) or len(word) > args.term_max_len:
+            continue
+        value = score_word(word, args, count, args.term_length_scale)
+        if value > scores.get(word, -10**9):
+            scores[word] = value
     return scores
+
+
+def read_terms(path: Path) -> list[tuple[str, int]]:
+    terms: list[tuple[str, int]] = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if "\t" not in line:
+            continue
+        word, raw = line.split("\t")
+        try:
+            terms.append((word, int(raw)))
+        except ValueError:
+            continue
+    return terms
 
 
 def write_lexicon(scores: dict[str, int], path: Path) -> None:
@@ -201,6 +220,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--jmdict-base", type=float, default=5.0)
     parser.add_argument("--jmdict-length-scale", type=float, default=0.6)
     parser.add_argument("--jmdict-max-len", type=int, default=8)
+    parser.add_argument("--term-min-freq", type=int, default=5)
+    parser.add_argument("--term-max-len", type=int, default=8)
+    parser.add_argument("--term-length-scale", type=float, default=0.4)
+    parser.add_argument("--terms", type=Path, default=None)
     parser.add_argument("--dev-boost", type=float, default=10.0)
     parser.add_argument("--no-dev-signals", action="store_true")
     parser.add_argument("--jmdict", type=Path, default=None)
@@ -222,7 +245,15 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(f"jmdict\tskipped (no {jmdict_path})")
 
-    scores = build_lexicon(counts, jmdict, args)
+    terms_path = args.terms or (_paths.TAG_ROOT / "clean" / "wikipedia-ja.terms.tsv")
+    terms: list[tuple[str, int]] = []
+    if terms_path.is_file():
+        terms = read_terms(terms_path)
+        print(f"wiki_terms\t{len(terms)}")
+    else:
+        print(f"wiki_terms\tskipped (no {terms_path}; run tools/mine_wikipedia_terms.py)")
+
+    scores = build_lexicon(counts, jmdict, args, terms)
     print(f"base_entries\t{len(scores)}")
 
     if args.no_dev_signals:
@@ -263,6 +294,9 @@ def main(argv: list[str] | None = None) -> int:
                 "jmdict_base": args.jmdict_base,
                 "jmdict_length_scale": args.jmdict_length_scale,
                 "jmdict_max_len": args.jmdict_max_len,
+                "term_min_freq": args.term_min_freq,
+                "term_max_len": args.term_max_len,
+                "term_length_scale": args.term_length_scale,
                 "dev_boost": args.dev_boost,
             },
         },

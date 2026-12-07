@@ -1,17 +1,17 @@
 {
   "schema": "nexaloid.language_pack.manifest.v1",
   "tag": "ja",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "pack": {
     "tag": "ja",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "dict": "lexicon.nxdict",
-    "dict_sha256": "0971cf457304684463343673d55482a0229b20ef71f27ff20e4d819f7f9d5402"
+    "dict_sha256": "2169d75ddcee07769fb20820f9f8863907b59262c2253d808c45cee304470fd3"
   },
   "lexicon": {
     "path": "data/languages/ja/derived/ja_lexicon.tsv",
-    "entries": 419486,
-    "sha256": "6a0c454529785a2c62aa5d038c0f074fc2e2bd6733c4450ccc5c7ee3857e4a80",
+    "entries": 1332964,
+    "sha256": "8bbe0b5f5714fd21788f20238837b68ffa0957d168b23abf4ec79dbfb3fa543b",
     "scoring": {
       "base": 5.0,
       "freq_weight": 2.0,
@@ -20,6 +20,9 @@
       "jmdict_base": 5.0,
       "jmdict_length_scale": 0.6,
       "jmdict_max_len": 8,
+      "term_min_freq": 5,
+      "term_max_len": 8,
+      "term_length_scale": 0.4,
       "dev_boost": 10.0
     }
   },

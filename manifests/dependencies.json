@@ -31,13 +31,13 @@
   },
   "release": {
     "pack": "releases/pack-ja",
-    "version": "0.1.0",
-    "l1_f1": 0.982,
+    "version": "1.0.0",
+    "l1_f1": 0.980,
     "l1_threshold": 0.6,
-    "l2_f1": 0.942,
+    "l2_f1": 0.947,
     "l2_threshold": 0.946,
     "max_merge_ratio": 0.03,
     "external_baseline": {"sudachi_c_core": 0.946},
-    "status": "L1"
+    "status": "L2"
   }
 }

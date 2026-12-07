@@ -26,7 +26,7 @@
   "pack": {
     "path": "releases/pack-ja",
     "tag": "ja",
-    "version": "0.1.0"
+    "version": "1.0.0"
   },
   "licenses": "UD_Japanese-GSD: CC BY-SA 4.0\nJMdict (EDRDG): CC BY-SA 4.0\nSudachiPy used offline as a silver reference only; not redistributed\n",
   "core_dir": "../Nexaloid",
