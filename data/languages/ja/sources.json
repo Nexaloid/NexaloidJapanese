@@ -1,0 +1,48 @@
+{
+  "schema": "nexaloid.testdata.sources.v1",
+  "tag": "ja",
+  "note": "Japanese has no spaces, so segmentation needs a lexicon. Gold is the frozen UD_Japanese-GSD dev/test split; the lexicon combines treebank frequencies (the segmentation convention) with JMdict vocabulary (breadth). sha256 for the treebank is taken over the concatenation train+dev+test in that order, which is how it was fetched.",
+  "sources": [
+    {
+      "id": "ud-japanese-gsd",
+      "title": "Universal Dependencies Japanese GSD treebank",
+      "url": "https://github.com/UniversalDependencies/UD_Japanese-GSD",
+      "license": "CC-BY-SA-4.0",
+      "role": "gold+train",
+      "verdict": "ship",
+      "status": "downloaded",
+      "split": {
+        "train": "data/languages/ja/raw/ud_japanese_gsd/ja_gsd-ud-train.conllu",
+        "dev": "data/languages/ja/raw/ud_japanese_gsd/ja_gsd-ud-dev.conllu",
+        "test": "data/languages/ja/raw/ud_japanese_gsd/ja_gsd-ud-test.conllu"
+      },
+      "sentences": {
+        "dev": 507,
+        "test": 543
+      },
+      "sha256": "796c3bfdf526d36dac630409b10690f05097b00c4432ca93f049937c476cd025"
+    },
+    {
+      "id": "jmdict",
+      "title": "JMdict Japanese dictionary (EDRDG)",
+      "url": "http://ftp.edrdg.org/pub/Nihongo/JMdict_e.gz",
+      "license": "CC-BY-SA-4.0",
+      "role": "lexicon",
+      "verdict": "ship",
+      "status": "downloaded",
+      "path": "data/languages/ja/raw/jmdict/JMdict_e.gz",
+      "entries": 463258,
+      "sha256": "f2b5db89867a735734385878383f2a613871a872be664b458176e04b5f2e6735"
+    },
+    {
+      "id": "sudachipy-silver",
+      "title": "SudachiPy core dictionary, used offline as a silver reference",
+      "license": "Apache-2.0",
+      "role": "reference",
+      "verdict": "eval",
+      "note": "Measured the external baseline and inspired compound mining; no model is redistributed and no vocabulary was added from it."
+    }
+  ],
+  "gold_sha256": "5bd418dde62d5896641354ed966fb21b61ffab04cc483d3f483cc81d2c079ad8",
+  "gold_dev_sha256": "928a6a81c852c7f106b56289a8cada731c2c012cc6d89c337ce296cd0f03554b"
+}

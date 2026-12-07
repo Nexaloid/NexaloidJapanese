@@ -1,0 +1,34 @@
+{
+  "schema": "nexaloid.domain.config.v1",
+  "name": "nexaloid-japanese",
+  "domain": "japanese",
+  "output_dir": "releases",
+  "compat": {
+    "core": ">=2.0,<3",
+    "plugin_abi": 4,
+    "dict_format": "nxdict4"
+  },
+  "language": {
+    "tag": "ja",
+    "fold": "nfkc",
+    "case_fold": true,
+    "gold_dir": "data/languages/ja/gold",
+    "sources": "data/languages/ja/sources.json",
+    "min_l1_f1": 0.6,
+    "min_l2_f1": 0.946,
+    "max_merge_ratio": 0.03
+  },
+  "dict": {
+    "path": "data/languages/ja/derived/ja_lexicon.tsv",
+    "build": ["python", "tools/build_pack.py"],
+    "gate": ["python", "tools/check_release.py", "--l1"]
+  },
+  "pack": {
+    "path": "releases/pack-ja",
+    "tag": "ja",
+    "version": "0.1.0"
+  },
+  "licenses": "UD_Japanese-GSD: CC BY-SA 4.0\nJMdict (EDRDG): CC BY-SA 4.0\nSudachiPy used offline as a silver reference only; not redistributed\n",
+  "core_dir": "../Nexaloid",
+  "data_dir": "../NexaloidData"
+}

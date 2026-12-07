@@ -1,0 +1,43 @@
+{
+  "schema": "nexaloid.manifests.v1",
+  "language": {
+    "tag": "ja",
+    "fold": "nfkc",
+    "case_fold": true,
+    "profile": "compiled ja",
+    "gold": {
+      "dev": "data/languages/ja/gold/dev.jsonl",
+      "test": "data/languages/ja/gold/test.jsonl"
+    }
+  },
+  "repositories": {
+    "core": {
+      "path": "../Nexaloid",
+      "env": "NEXALOID_CORE_DIR",
+      "compat": ">=2.0,<3",
+      "tools": [
+        "tools/build_language_pack.py",
+        "tools/check_language_pack_quality.py"
+      ]
+    },
+    "data_factory": {
+      "path": "../NexaloidData",
+      "env": "NEXALOID_DATA_DIR",
+      "tools": [
+        "tools/fetch_language_corpus.py",
+        "tools/ud_conllu_to_gold.py"
+      ]
+    }
+  },
+  "release": {
+    "pack": "releases/pack-ja",
+    "version": "0.1.0",
+    "l1_f1": 0.982,
+    "l1_threshold": 0.6,
+    "l2_f1": 0.942,
+    "l2_threshold": 0.946,
+    "max_merge_ratio": 0.03,
+    "external_baseline": {"sudachi_c_core": 0.946},
+    "status": "L1"
+  }
+}

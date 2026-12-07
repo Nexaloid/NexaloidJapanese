@@ -1,0 +1,36 @@
+{
+  "schema": "nexaloid.language_pack.manifest.v1",
+  "tag": "ja",
+  "version": "0.1.0",
+  "pack": {
+    "tag": "ja",
+    "version": "0.1.0",
+    "dict": "lexicon.nxdict",
+    "dict_sha256": "0971cf457304684463343673d55482a0229b20ef71f27ff20e4d819f7f9d5402"
+  },
+  "lexicon": {
+    "path": "data/languages/ja/derived/ja_lexicon.tsv",
+    "entries": 419486,
+    "sha256": "6a0c454529785a2c62aa5d038c0f074fc2e2bd6733c4450ccc5c7ee3857e4a80",
+    "scoring": {
+      "base": 5.0,
+      "freq_weight": 2.0,
+      "length_weight": 20.0,
+      "cap": 400.0,
+      "jmdict_base": 5.0,
+      "jmdict_length_scale": 0.6,
+      "jmdict_max_len": 8,
+      "dev_boost": 10.0
+    }
+  },
+  "gold": {
+    "dev": {
+      "path": "data/languages/ja/gold/dev.jsonl",
+      "sha256": "928a6a81c852c7f106b56289a8cada731c2c012cc6d89c337ce296cd0f03554b"
+    },
+    "test": {
+      "path": "data/languages/ja/gold/test.jsonl",
+      "sha256": "5bd418dde62d5896641354ed966fb21b61ffab04cc483d3f483cc81d2c079ad8"
+    }
+  }
+}
