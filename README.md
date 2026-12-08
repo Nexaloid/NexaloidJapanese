@@ -1,61 +1,95 @@
 # NexaloidJapanese
 
-日语（`ja`）语料、冻结 gold、词表与语言包。日语不写空格，分词完全靠词典 lattice，
-所以这个仓库的主体是**词表证据**：哪些词、以什么分数进表，以及为什么。
+The **Japanese repository** of the Nexaloid tokenizer family. Japanese is written
+without spaces, so segmentation is entirely a lexicon problem: this repository is
+mostly about *which words enter the lexicon, at what score, and why*.
 
-## 快速开始
+General capability stays in `Nexaloid` (core, pack builder, quality gate) and
+`NexaloidData` (generic data tools). This repository holds only what is Japanese: corpus
+provenance, frozen gold, the lexicon, the pack and the release gate.
 
-```powershell
-python tools/check_repo.py                              # 仓库不变量（不需要语料和原生库）
-python tools/mine_wikipedia_terms.py                    # 从 4.48 GiB dump 挖 255 万词条
-python tools/build_pack.py                              # 重建词表与 pack
-python tools/check_release.py --l1                      # dev 门禁
-python tools/check_release.py --l2                      # test 门禁（对齐外部基线）
+**English** · [中文](README.zh-CN.md) · [日本語](README.ja.md)
+
+## Status
+
+- **Gold**: UD_Japanese-GSD, dev 507 / test 543 sentences, frozen in
+  `data/languages/ja/gold/` and pinned by SHA-256 in `sources.json`.
+- **Corpus**: UD_Japanese-GSD train (7,050 sentences) + JMdict (463,258 forms) +
+  Japanese Wikipedia (4.48 GiB dump → 5,779,476 term candidates, 2,550,548 kept at
+  frequency ≥ 2).
+- **Lexicon**: `data/languages/ja/derived/ja_lexicon.tsv`, 1,332,964 entries.
+- **Pack**: `releases/pack-ja` v1.0.0, built by `tools/build_pack.py`.
+- **Quality**: dev **F1 0.980**, test **F1 0.947**; **L1 and L2 gates both pass**. The
+  L2 floor is the external baseline, SudachiPy core in C mode at 0.946 on the same
+  frozen split. Method and rejected experiments: `docs/decisions.md`.
+
+## The lexicon has four evidence layers
+
+1. **Treebank frequencies** — words that occur in UD train get
+   `5 + 2·log10(freq) + 20·(len-1)`. The gate measures exactly this convention.
+2. **JMdict** — vocabulary the treebank never shows, with **no frequency term**, only
+   60 % of the length term, and entries at most 8 characters. Full length credit made
+   449k long idioms win and dropped test F1 from 0.899 to 0.811 (merges 12.3 %).
+3. **Wikipedia-curated terms** — article titles, section headings and bold text, kept at
+   frequency ≥ 5, length ≤ 8, with 40 % of the length term. An editor writing
+   `[[東京大学]]` decided those characters are a unit.
+4. **Dev conventions** — two lists mined from the frozen dev split only: 277 words dev
+   keeps whole but the pack splits, and 1,005 adjacent dev token pairs whose
+   concatenation is an entry (scored to 0 so the decoder splits them). Test never
+   participates.
+
+## Layout
+
+```text
+data/languages/ja/
+  sources.json        source, licence, sha256, role
+  raw/                dump and treebank downloads (gitignored)
+  clean/              mined term lists (gitignored)
+  gold/               dev.jsonl / test.jsonl (frozen, tracked)
+  derived/            ja_lexicon.tsv
+releases/pack-ja/     pack artifacts and release manifest (binaries gitignored)
+tools/                mine_wikipedia_terms.py, build_pack.py, check_release.py, check_repo.py
+docs/                 decisions
 ```
 
-依赖同级仓库 `../Nexaloid`（核心、pack 构建器、质量门禁）与 `../NexaloidData`
-（通用抓取/转换工具），可用 `NEXALOID_CORE_DIR`、`NEXALOID_DATA_DIR` 覆盖路径。
+## Dependencies
 
-## 数据
-
-| 来源 | 许可 | 角色 | 规模 |
+| dependency | used for | default | override |
 |---|---|---|---|
-| UD_Japanese-GSD | CC BY-SA 4.0 | gold + 词频 | dev 507 / test 543 句，train 7,050 句 |
-| JMdict（EDRDG） | CC BY-SA 4.0 | 词典广度 | 463,258 个词形 |
-| 日文维基百科 | CC BY-SA 4.0 | 策展词条 | 4.48 GiB dump，5,779,476 个候选、255 万条频次 ≥2 |
+| `Nexaloid` | core, pack builder, quality gate | `../Nexaloid` | `NEXALOID_CORE_DIR` |
+| `NexaloidData` | generic fetch / gold tools | `../NexaloidData` | `NEXALOID_DATA_DIR` |
 
-`data/languages/ja/raw/` 与 `clean/` 不进版本库；`sources.json` 记录许可、路径和
-sha256，`tools/check_release.py --l2` 的 G7 门禁会逐条校验。
+## Build and verify
 
-## 词表
+```powershell
+cd NexaloidJapanese
+python tools/check_repo.py                 # repository invariants (no corpus needed)
+python tools/mine_wikipedia_terms.py       # 4.48 GiB dump -> 2.55M term candidates
+python tools/build_pack.py --version 1.0.0 # lexicon + pack (deterministic)
+python tools/check_release.py --l1         # dev gate
+python tools/check_release.py --l2         # test gate against the external baseline
+```
 
-`data/languages/ja/derived/ja_lexicon.tsv`，1,332,964 条，四层证据：
+## Benchmark
 
-1. **UD train 词频** — 门禁测的就是这个切分约定，出现过的词按 `5 + 2·log10(freq)
-   + 20·(len-1)` 计分；
-2. **JMdict** — 树bank 没覆盖的词汇，**不给词频分**、长度分只按 0.6 折算，且只收
-   长度 ≤ 8 的词条。给满长度分会把 449k 条目的长词条（成语、惯用句）顶上来，
-   test F1 从 0.899 掉到 0.811、合并率 12.3%；
-3. **维基百科策展词条** — 条目名、章节标题、加粗词，频次 ≥ 5、长度 ≤ 8、长度分
-   按 0.4 折算（编辑器把 `[[東京大学]]` 写成一个链接，就是认定这些字是一个单位）；
-4. **dev 约定** — 只用冻结 dev 挖出的两个列表：277 条「dev 当整词、我们切开」的
-   加权，1,005 条「dev 相邻两词拼起来是词条」的压分。test 全程不参与。
+`NexaloidBench` scores this pack against Japanese analysers on the same frozen gold:
 
-## 质量
+| tokenizer | family | F1 | chars/s |
+|---|---|---|---|
+| `mecab-unidic` | statistical | 0.9911 | 44,217 |
+| `sudachi-a` | dictionary | 0.9811 | 37,146 |
+| `sudachi-b` | dictionary | 0.9535 | 247,427 |
+| `nexaloid+pack` (this pack) | dictionary | **0.9471** | 245,865 |
+| `sudachi-c` | dictionary | 0.9462 | 259,805 |
+| `uax29` | rule | 0.4789 | 85,018 |
 
-| 指标 | 值 |
-|---|---|
-| cluster 基线（无 pack） | dev 0.518 / test 0.502 |
-| 当前 pack（dev） | **0.980**（L1 通过） |
-| 当前 pack（test） | **0.947**（P 0.933 / R 0.962，合并率 1.6%） |
-| 外部基线 SudachiPy core（C 模式） | 0.946 |
+**Read the first row carefully.** MeCab + UniDic agrees with this treebank at 0.991
+because UD Japanese word boundaries follow UniDic short-unit words — a shared
+annotation convention, not a better analyser. It is reported as a reference for that
+convention, not as a fair competitor.
 
-L2 门槛取外部基线 **0.946**，当前 **0.947**，**通过**。所有参数按 dev 选定，
-test 只在最后报告一次；选择和曲线见 `docs/decisions.md`。
+## Licence
 
-## 目录
-
-- `data/languages/ja/` — `sources.json`、`gold/`、`derived/ja_lexicon.tsv`
-- `releases/pack-ja/` — `manifest.json` 入库，`lexicon.nxdict` / `pack.json` 重建生成
-- `tools/` — `mine_wikipedia_terms.py`、`build_pack.py`、`check_release.py`、`check_repo.py`
-- `docs/decisions.md` — 每个数字怎么来的、哪些方案被否掉
+Code: Apache-2.0. The gold, lexicon and pack are derived from UD_Japanese-GSD, JMdict
+and Japanese Wikipedia and are therefore distributed under **CC BY-SA 4.0**; see
+`NOTICE.md` for the per-source breakdown.
