@@ -20,6 +20,25 @@ Nexaloid 分词家族的**日文专属仓库**。日语不写空格，分词完�
   外部基线——SudachiPy core 的 C 模式在同一冻结划分上的 0.946。方法与已否决实验见
   `docs/decisions.md`。
 
+## 获取语言包
+
+发布的语言包是 GitHub release，不是包管理器里的包：
+
+```powershell
+gh release download v1.0.0 --repo Nexaloid/NexaloidJapanese --pattern "*.zip" --dir pack-ja
+Expand-Archive pack-ja/nexaloid-pack-ja-1.0.0.zip -DestinationPath pack-ja/1.0.0
+```
+
+```python
+from nexaloid import Tokenizer
+
+tokenizer = Tokenizer(language="ja")
+tokenizer.load_language_pack("pack-ja/1.0.0")
+```
+
+`https://github.com/Nexaloid/NexaloidJapanese/releases/latest/download/nexaloid-pack-ja-1.0.0.zip`
+永远指向最新语言包。不带包也能分词，但在冻结金标上是 0.5025 而不是 0.9471 的边界 F1；Python 绑定遇到这种情况会警告一次。
+
 ## 词表有四层证据
 
 1. **树库词频**：UD train 出现过的词按 `5 + 2·log10(freq) + 20·(len-1)` 计分，门禁

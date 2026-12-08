@@ -23,6 +23,26 @@ provenance, frozen gold, the lexicon, the pack and the release gate.
   L2 floor is the external baseline, SudachiPy core in C mode at 0.946 on the same
   frozen split. Method and rejected experiments: `docs/decisions.md`.
 
+## Get the pack
+
+The released pack is a GitHub release, not a package:
+
+```powershell
+gh release download v1.0.0 --repo Nexaloid/NexaloidJapanese --pattern "*.zip" --dir pack-ja
+Expand-Archive pack-ja/nexaloid-pack-ja-1.0.0.zip -DestinationPath pack-ja/1.0.0
+```
+
+```python
+from nexaloid import Tokenizer
+
+tokenizer = Tokenizer(language="ja")
+tokenizer.load_language_pack("pack-ja/1.0.0")
+```
+
+`https://github.com/Nexaloid/NexaloidJapanese/releases/latest/download/nexaloid-pack-ja-1.0.0.zip`
+always resolves to the newest pack. Without it the profile still tokenizes, but at 0.5025 boundary
+F1 instead of 0.9471 on the frozen gold; the Python binding warns once when that happens.
+
 ## The lexicon has four evidence layers
 
 1. **Treebank frequencies** — words that occur in UD train get
